@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Backend runs on Lovable Cloud (imported from the external repo); Google sign-in goes through the managed `lovable.auth` helper, never `supabase.auth.signInWithOAuth`.
+- The sign-in page demo video is a static asset in public/videos, recorded from an in-app animated scene; re-record it instead of using AI-generated footage so it matches the real UI.
+- Chat-to-terminal commands go through src/lib/terminal-queue.ts (module queue + window event) because the Daytona terminal is unmounted until its tab opens.
+- Use the shared ModeSelector for execution-mode controls on the home page and workspace so menu behavior stays consistent.
+- Drive preview design tools from the workspace execution mode and keep design-only AI constraints in a browser-safe policy module so controls and request rules stay consistent and testable.
+- Agent mode is a client-side step loop (src/lib/agent.ts): the model ends each step with <agentStatus>continue|done</agentStatus> and the workspace re-prompts up to AGENT_MAX_STEPS, so the server stays a single streaming endpoint.
+- Design-mode replies write files like build replies (writesFiles in src/lib/agent.ts); new design controls must extend DesignChange, DESIGN_SCRIPT and describeDesignChange together so preview and AI instruction match.
