@@ -150,7 +150,7 @@ function ExplorePage() {
               <select
                 id="explore-sort"
                 value={sort}
-                onChange={(e) => void navigate({ search: (prev) => ({ ...prev, sort: e.target.value === "projects" ? undefined : (e.target.value as SortKey) }) })}
+                onChange={(e) => { const v = e.target.value as SortKey; void navigate({ search: { q, ...(skill ? { skill } : {}), ...(v !== "projects" ? { sort: v } : {}) } }); }}
                 className="h-9 rounded-xl border border-border bg-card px-3 text-xs"
               >
                 <option value="projects">Most projects</option>
@@ -163,9 +163,9 @@ function ExplorePage() {
 
           {topSkills.length > 0 && (
             <div className="thin-scroll -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 pb-1">
-              <Link to="/explore" search={(prev) => ({ ...prev, skill: undefined })} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${!skill ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>All skills</Link>
+              <Link to="/explore" search={{ q, ...(sort !== "projects" ? { sort } : {}) }} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${!skill ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>All skills</Link>
               {topSkills.map((tag) => (
-                <Link key={tag} to="/explore" search={(prev) => ({ ...prev, skill: tag })} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${skill?.toLowerCase() === tag.toLowerCase() ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>{tag}</Link>
+                <Link key={tag} to="/explore" search={{ q, skill: tag, ...(sort !== "projects" ? { sort } : {}) }} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${skill?.toLowerCase() === tag.toLowerCase() ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>{tag}</Link>
               ))}
             </div>
           )}
