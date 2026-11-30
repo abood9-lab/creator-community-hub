@@ -1035,7 +1035,7 @@ export function ChatWorkspace({
         </div>
       </aside>
 
-      <div className="builder-panel flex min-w-0 flex-1 flex-col overflow-hidden lg:rounded-2xl lg:border lg:border-border">
+      <div className="builder-panel @container flex min-w-0 flex-1 flex-col overflow-hidden lg:rounded-2xl lg:border lg:border-border">
         <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
           <div className="flex min-w-0 items-center gap-2">
             <button
@@ -1058,7 +1058,7 @@ export function ChatWorkspace({
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <Link to="/explore" search={{ q: "" }} className={headerButton} title="Explore community" aria-label="Explore community">
+            <Link to="/explore" search={{ q: "" }} className={`${headerButton} @max-lg:hidden`} title="Explore community" aria-label="Explore community">
               <Users className="size-4" />
             </Link>
             <button
@@ -1093,7 +1093,7 @@ export function ChatWorkspace({
               onClick={() => setWorkbenchOpen((open) => !open)}
             >
               <PanelRightOpen className="text-primary" />
-              <span className="hidden sm:inline">Workbench</span>
+              <span className="@max-lg:hidden">Workbench</span>
               {fileCount > 0 && (
                 <span className="rounded-full bg-primary/15 px-1.5 text-[10px] font-semibold text-primary">
                   {fileCount}
