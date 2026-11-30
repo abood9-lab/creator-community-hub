@@ -588,3 +588,89 @@
     radial-gradient(circle at 85% 30%, color-mix(in oklab, var(--chart-2) 50%, transparent), transparent 50%),
     linear-gradient(135deg, color-mix(in oklab, var(--primary) 35%, var(--card)), var(--secondary));
 }
+
+/* AI Builder workspace: its own violet-on-ink palette, scoped so other pages keep theirs. */
+.builder-theme {
+  --primary: oklch(0.52 0.23 295);
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.52 0.23 295);
+  --accent: oklch(0.94 0.035 295);
+  --accent-foreground: oklch(0.42 0.2 295);
+  --brand-accent: oklch(0.52 0.23 295);
+  --brand-accent-soft: oklch(0.52 0.23 295 / 12%);
+  --background: oklch(0.965 0.004 290);
+  --card: oklch(0.995 0.001 290);
+  --popover: oklch(0.995 0.001 290);
+  --secondary: oklch(0.945 0.006 290);
+  --muted: oklch(0.945 0.006 290);
+  --surface-2: oklch(0.975 0.004 290);
+  --sidebar: oklch(0.965 0.004 290);
+  --sidebar-accent: oklch(0.92 0.01 290);
+  --sidebar-accent-foreground: oklch(0.2 0.02 290);
+  --chart-1: oklch(0.55 0.23 295);
+  --chart-2: oklch(0.6 0.22 0);
+  --chart-3: oklch(0.58 0.17 245);
+  --chart-4: oklch(0.66 0.17 55);
+  --chart-5: oklch(0.6 0.15 160);
+  --shadow-glow: 0 0 0 1px oklch(0.52 0.23 295 / 20%), 0 14px 36px -16px oklch(0.52 0.23 295 / 50%);
+  --builder-glow: oklch(0.52 0.23 295 / 9%);
+}
+
+.dark .builder-theme,
+.dark.builder-theme,
+:root[data-theme="dark"] .builder-theme {
+  --background: oklch(0.125 0.004 290);
+  --foreground: oklch(0.96 0.004 290);
+  --card: oklch(0.172 0.007 290);
+  --card-foreground: oklch(0.96 0.004 290);
+  --popover: oklch(0.19 0.008 290);
+  --popover-foreground: oklch(0.96 0.004 290);
+  --primary: oklch(0.6 0.23 295);
+  --ring: oklch(0.6 0.23 295);
+  --secondary: oklch(0.225 0.008 290);
+  --secondary-foreground: oklch(0.95 0.004 290);
+  --muted: oklch(0.225 0.008 290);
+  --muted-foreground: oklch(0.68 0.012 290);
+  --accent: oklch(0.6 0.23 295 / 18%);
+  --accent-foreground: oklch(0.8 0.13 295);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 12%);
+  --surface-1: oklch(0.125 0.004 290);
+  --surface-2: oklch(0.155 0.006 290);
+  --surface-3: oklch(0.225 0.008 290);
+  --brand-accent: oklch(0.6 0.23 295);
+  --brand-accent-soft: oklch(0.6 0.23 295 / 18%);
+  --canvas: oklch(0.11 0.004 290);
+  --sidebar: oklch(0.125 0.004 290);
+  --sidebar-accent: oklch(0.235 0.008 290);
+  --sidebar-accent-foreground: oklch(0.97 0.004 290);
+  --chart-1: oklch(0.66 0.22 295);
+  --chart-2: oklch(0.68 0.22 0);
+  --chart-3: oklch(0.68 0.16 245);
+  --chart-4: oklch(0.75 0.16 55);
+  --chart-5: oklch(0.74 0.15 160);
+  --shadow-glow: 0 0 0 1px oklch(0.6 0.23 295 / 30%), 0 14px 40px -16px oklch(0.6 0.23 295 / 60%);
+  --builder-glow: oklch(0.6 0.23 295 / 14%);
+}
+
+.builder-panel {
+  background:
+    radial-gradient(70% 22rem at 50% 0%, var(--builder-glow), transparent 75%),
+    var(--card);
+}
+
+.builder-theme .prompt-shell {
+  animation: none;
+  background: var(--surface-2);
+  border-color: var(--border);
+  box-shadow: 0 12px 30px -20px oklch(0 0 0 / 45%);
+}
+
+.builder-theme .prompt-shell::before {
+  display: none;
+}
+
+.builder-theme .prompt-shell:focus-within {
+  border-color: oklch(from var(--brand-accent) l c h / 55%);
+  box-shadow: 0 0 0 3px var(--brand-accent-soft);
+}

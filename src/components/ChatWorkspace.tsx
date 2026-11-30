@@ -6,7 +6,12 @@ import {
   BookOpen,
   Download,
   Loader2,
-  Menu,
+  ChevronsLeft,
+  Code2,
+  LayoutDashboard,
+  Palette,
+  Rocket,
+  Boxes,
   Moon,
   PanelRightOpen,
   Pencil,
@@ -83,6 +88,30 @@ const SUGGESTIONS = [
   "A weather dashboard that calls a weather API",
 ];
 
+const CHAT_TILES = [
+  { Icon: Code2, tone: "bg-chart-1/20 text-chart-1" },
+  { Icon: Palette, tone: "bg-chart-2/20 text-chart-2" },
+  { Icon: LayoutDashboard, tone: "bg-chart-3/20 text-chart-3" },
+  { Icon: Rocket, tone: "bg-chart-4/20 text-chart-4" },
+  { Icon: Boxes, tone: "bg-chart-5/20 text-chart-5" },
+] as const;
+
+/** Stable icon tile per conversation so the list is easy to scan. */
+function chatTile(id: string) {
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return CHAT_TILES[hash % CHAT_TILES.length] ?? CHAT_TILES[0];
+}
+
+const DAY_MS = 86_400_000;
+const HISTORY_GROUPS = ["Today", "Previous 7 days", "Older"] as const;
+
+function historyGroup(updatedAt: string, now: number): (typeof HISTORY_GROUPS)[number] {
+  const age = now - new Date(updatedAt).getTime();
+  if (age < DAY_MS) return "Today";
+  return age < 7 * DAY_MS ? "Previous 7 days" : "Older";
+}
+
 const newId = (prefix: string) =>
   `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 const snapshotOf = (name: string, files: FileMap) => JSON.stringify({ name, files });
@@ -133,6 +162,13 @@ export function ChatWorkspace({
   const cloudFn = useServerFn(cloudAdmin);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    // Dialogs render outside this screen, so they need the palette on the page body too.
+    document.body.classList.add("builder-theme");
+    return () => document.body.classList.remove("builder-theme");
+  }, []);
   const [profileOpen, setProfileOpen] = useState(false);
   const [skillsOpen, setSkillsOpen] = useState(false);
   const [workbenchOpen, setWorkbenchOpen] = useState(initialMode === "design");
@@ -840,156 +876,188 @@ export function ChatWorkspace({
   const headerButton =
     "inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-40";
 
-  return (
-    <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-40 flex xl:static xl:inset-auto">
-          <aside className="flex h-full w-72 flex-col border-r border-border bg-sidebar">
-            <div className="flex h-14 items-center justify-between border-b border-border px-4">
-              <BrandLogo showSub />
-            </div>
-            <div className="p-3">
-              <Button className="w-full" size="sm" disabled={busy} onClick={startNewChat}>
-                <Plus /> New chat
-              </Button>
-            </div>
-            <div className="thin-scroll flex-1 overflow-y-auto px-2 pb-4">
-              <label className="mb-3 flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-2">
-                <Search className="size-3.5 shrink-0 text-muted-foreground" />
-                <input
-                  aria-label="Search conversations"
-                  value={historySearch}
-                  onChange={(event) => setHistorySearch(event.target.value)}
-                  placeholder="Search conversations"
-                  className="min-w-0 flex-1 bg-transparent text-xs outline-none"
-                />
-              </label>
-              <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Recent
-              </div>
-              {history.length === 0 ? (
-                <p className="px-2 py-4 text-xs text-muted-foreground">
-                  No saved conversations yet.
-                </p>
-              ) : (
-                <ul className="space-y-0.5">
-                  {history
-                    .filter((item) =>
-                      item.description.toLowerCase().includes(historySearch.toLowerCase()),
-                    )
-                    .map((item) => (
-                      <li
-                        key={item.id}
-                        className={`group flex items-center rounded-lg pl-2.5 pr-1 text-xs transition-colors ${
-                          activeChatId === item.id
-                            ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-                            : "text-sidebar-foreground hover:bg-secondary/70"
-                        }`}
-                      >
-                        <Link
-                          to="/chat/$id"
-                          params={{ id: item.id }}
-                          dir="auto"
-                          className="min-w-0 flex-1 truncate py-2"
-                          onClick={(event) => {
-                            if (busy) event.preventDefault();
-                            else setSidebarOpen(false);
-                          }}
-                        >
-                          {item.description || "Untitled chat"}
-                        </Link>
-                        <button
-                          type="button"
-                          aria-label="Rename conversation"
-                          title="Rename"
-                          disabled={busy}
-                          onClick={() => void renameChat(item)}
-                          className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus:opacity-100 group-hover:opacity-100"
-                        >
-                          <Pencil className="size-3" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label="Delete conversation"
-                          title="Delete"
-                          onClick={() => void handleDeleteChat(item.id)}
-                          className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus:opacity-100 group-hover:opacity-100"
-                        >
-                          <Trash2 className="size-3" />
-                        </button>
-                      </li>
-                    ))}
-                </ul>
-              )}
-            </div>
-            <div className="space-y-0.5 border-t border-border p-3">
-              <Link
-                to="/explore"
-                search={{ q: "" }}
-                className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium hover:bg-secondary"
-              >
-                <Users className="size-3.5 text-primary" /> Explore community
-              </Link>
-              {isAdmin && (
-                <Link
-                  to="/admin/storage"
-                  className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium hover:bg-secondary"
-                >
-                  <Shield className="size-3.5 text-primary" /> Admin storage
-                </Link>
-              )}
-              <button
-                type="button"
-                onClick={() => setSkillsOpen(true)}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium hover:bg-secondary"
-              >
-                <BookOpen className="size-3.5 text-primary" /> Skills
-              </button>
-              <button
-                type="button"
-                onClick={() => setProfileOpen(true)}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium hover:bg-secondary"
-              >
-                <span className="flex size-6 items-center justify-center rounded-full bg-brand-accent-soft text-primary">
-                  <UserIcon className="size-3.5" />
-                </span>
-                <span className="truncate">
-                  {profile?.display_name || user?.email || "Account"}
-                </span>
-              </button>
-            </div>
-          </aside>
-          <div
-            className="flex-1 bg-background/70 backdrop-blur-sm xl:hidden"
-            onClick={() => setSidebarOpen(false)}
-          />
-        </div>
-      )}
+  const visibleHistory = history.filter((item) =>
+    item.description.toLowerCase().includes(historySearch.toLowerCase()),
+  );
+  const now = Date.now();
+  const activeChat = history.find((item) => item.id === activeChatId);
+  const title =
+    fileCount > 0 && projectName !== DEFAULT_PROJECT_NAME
+      ? projectName
+      : activeChat?.description || (messages.length ? projectName : "New chat");
+  const ActiveTile = chatTile(activeChatId || "new");
+  const toggleSidebar = () => {
+    if (window.matchMedia("(min-width: 1024px)").matches) setSidebarCollapsed((value) => !value);
+    else setSidebarOpen((value) => !value);
+  };
+  const sidebarLink =
+    "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent";
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-background/90 px-3 backdrop-blur">
+  return (
+    <div className="builder-theme flex h-dvh w-full overflow-hidden bg-background text-foreground lg:gap-2 lg:p-2">
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-background/70 backdrop-blur-sm lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-72 shrink-0 flex-col bg-sidebar px-2 pb-2 max-lg:border-r max-lg:border-border lg:static lg:z-auto lg:w-64 lg:px-1 lg:pb-0 ${
+          sidebarOpen ? "flex" : "hidden"
+        } ${sidebarCollapsed ? "lg:hidden" : "lg:flex"}`}
+      >
+        <div className="flex h-14 shrink-0 items-center justify-between px-2">
+          <Link to="/" aria-label="Whiterchat home">
+            <BrandLogo />
+          </Link>
+          <button
+            type="button"
+            aria-label="Search conversations"
+            aria-expanded={searchOpen || historySearch !== ""}
+            title="Search conversations"
+            onClick={() => setSearchOpen((open) => !open)}
+            className={headerButton}
+          >
+            <Search className="size-4" />
+          </button>
+        </div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={startNewChat}
+          className="mx-1 flex items-center gap-2.5 rounded-xl border border-border bg-card/60 px-3 py-2.5 text-[13px] font-medium transition-colors hover:border-primary/50 hover:bg-card disabled:pointer-events-none disabled:opacity-50"
+        >
+          <Plus className="size-4 text-muted-foreground" /> New chat
+        </button>
+        {(searchOpen || historySearch !== "") && (
+          <label className="mx-1 mt-2 flex items-center gap-2 rounded-xl border border-border bg-card/60 px-3 py-2">
+            <Search className="size-3.5 shrink-0 text-muted-foreground" />
+            <input
+              autoFocus
+              value={historySearch}
+              onChange={(event) => setHistorySearch(event.target.value)}
+              placeholder="Search conversations"
+              className="min-w-0 flex-1 bg-transparent text-xs outline-hidden placeholder:text-muted-foreground"
+            />
+          </label>
+        )}
+        <nav aria-label="Conversations" className="thin-scroll mt-3 flex-1 overflow-y-auto px-1 pb-3">
+          {history.length === 0 ? (
+            <p className="px-2 py-4 text-xs text-muted-foreground">No saved conversations yet.</p>
+          ) : visibleHistory.length === 0 ? (
+            <p className="px-2 py-4 text-xs text-muted-foreground">No conversations match.</p>
+          ) : (
+            HISTORY_GROUPS.map((group) => {
+              const items = visibleHistory.filter(
+                (item) => historyGroup(item.updated_at, now) === group,
+              );
+              if (!items.length) return null;
+              return (
+                <section key={group} className="mb-3">
+                  <h2 className="px-2 pb-1.5 pt-1 text-[11px] font-medium text-muted-foreground">
+                    {group}
+                  </h2>
+                  <ul className="space-y-0.5">
+                    {items.map((item) => {
+                      const tile = chatTile(item.id);
+                      return (
+                        <li
+                          key={item.id}
+                          className={`group flex items-center gap-2.5 rounded-xl pl-2 pr-1 text-[13px] transition-colors ${
+                            activeChatId === item.id
+                              ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+                              : "text-sidebar-foreground hover:bg-sidebar-accent/60"
+                          }`}
+                        >
+                          <span
+                            className={`flex size-6 shrink-0 items-center justify-center rounded-md ${tile.tone}`}
+                          >
+                            <tile.Icon className="size-3.5" />
+                          </span>
+                          <Link
+                            to="/chat/$id"
+                            params={{ id: item.id }}
+                            dir="auto"
+                            className="min-w-0 flex-1 truncate py-2"
+                            onClick={(event) => {
+                              if (busy) event.preventDefault();
+                              else setSidebarOpen(false);
+                            }}
+                          >
+                            {item.description || "Untitled chat"}
+                          </Link>
+                          <button
+                            type="button"
+                            aria-label="Rename conversation"
+                            title="Rename"
+                            disabled={busy}
+                            onClick={() => void renameChat(item)}
+                            className="rounded p-1 text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+                          >
+                            <Pencil className="size-3" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Delete conversation"
+                            title="Delete"
+                            onClick={() => void handleDeleteChat(item.id)}
+                            className="rounded p-1 text-muted-foreground transition-opacity hover:text-destructive focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+                          >
+                            <Trash2 className="size-3" />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              );
+            })
+          )}
+        </nav>
+        <div className="mx-1 shrink-0 space-y-0.5 rounded-xl border border-border bg-card/60 p-1.5">
+          <Link to="/explore" search={{ q: "" }} className={sidebarLink}>
+            <Users className="size-4 text-primary" /> Explore community
+          </Link>
+          {isAdmin && (
+            <Link to="/admin/storage" className={sidebarLink}>
+              <Shield className="size-4 text-primary" /> Admin storage
+            </Link>
+          )}
+          <button type="button" onClick={() => setSkillsOpen(true)} className={sidebarLink}>
+            <BookOpen className="size-4 text-primary" /> Skills
+          </button>
+          <button type="button" onClick={() => setProfileOpen(true)} className={sidebarLink}>
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-accent-soft text-primary">
+              <UserIcon className="size-3" />
+            </span>
+            <span className="truncate">{profile?.display_name || user?.email || "Account"}</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="builder-panel flex min-w-0 flex-1 flex-col overflow-hidden lg:rounded-2xl lg:border lg:border-border">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
           <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
-              onClick={() => setSidebarOpen((open) => !open)}
+              onClick={toggleSidebar}
               aria-label="Toggle sidebar"
               className={headerButton}
             >
-              <Menu className="size-4" />
+              <ChevronsLeft
+                className={`size-4 transition-transform ${sidebarCollapsed ? "lg:rotate-180" : ""}`}
+              />
             </button>
-            <Link to="/" className="hidden sm:inline-flex">
-              <BrandLogo />
-            </Link>
-            {fileCount > 0 && (
-              <span
-                dir="auto"
-                className="ml-2 hidden max-w-48 truncate rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs text-muted-foreground md:inline"
-              >
-                {projectName}
-              </span>
-            )}
+            <span
+              className={`flex size-7 shrink-0 items-center justify-center rounded-lg ${ActiveTile.tone}`}
+            >
+              <ActiveTile.Icon className="size-4" />
+            </span>
+            <span dir="auto" className="min-w-0 truncate text-sm font-semibold">
+              {title}
+            </span>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <Link to="/explore" search={{ q: "" }} className={headerButton} title="Explore community" aria-label="Explore community">
               <Users className="size-4" />
             </Link>
@@ -1025,7 +1093,7 @@ export function ChatWorkspace({
               onClick={() => setWorkbenchOpen((open) => !open)}
             >
               <PanelRightOpen className="text-primary" />
-              Workbench
+              <span className="hidden sm:inline">Workbench</span>
               {fileCount > 0 && (
                 <span className="rounded-full bg-primary/15 px-1.5 text-[10px] font-semibold text-primary">
                   {fileCount}
@@ -1035,8 +1103,7 @@ export function ChatWorkspace({
           </div>
         </header>
 
-        <div className="flex min-h-0 flex-1">
-          <main className="flex min-w-0 flex-1 flex-col">
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="thin-scroll flex-1 overflow-y-auto px-4 py-6">
               <div className="mx-auto max-w-3xl space-y-6">
                 {messages.length === 0 ? (
@@ -1199,9 +1266,10 @@ export function ChatWorkspace({
               </div>
             </div>
           </main>
+        </div>
 
           {workbenchOpen && (
-            <div className="fixed inset-x-0 bottom-0 top-14 z-30 bg-background lg:static lg:z-auto lg:w-[56%] lg:shrink-0">
+            <div className="fixed inset-0 z-30 overflow-hidden bg-background lg:static lg:z-auto lg:w-[54%] lg:shrink-0 lg:rounded-2xl lg:ring-1 lg:ring-border">
               <WorkbenchPanel
                 designMode={mode === "design"}
                 onDesignModeChange={(active) => setMode(active ? "design" : "build")}
@@ -1261,8 +1329,6 @@ export function ChatWorkspace({
               />
             </div>
           )}
-        </div>
-      </div>
 
       <ProjectSecretsModal
         open={secretsModal.open}
