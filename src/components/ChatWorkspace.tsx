@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  ArrowUp,
   BookOpen,
   Download,
   Loader2,
@@ -17,6 +16,8 @@ import {
   Pencil,
   Plus,
   Search,
+  SendHorizontal,
+  KeyRound,
   Shield,
   Sparkles,
   Square,
@@ -60,6 +61,12 @@ import { PlanningModal, type PlanningAnswer } from "@/components/PlanningModal";
 import { ProjectSecretsModal } from "@/components/ProjectSecretsModal";
 import { ChatMessageItem } from "@/components/chat/ChatMessageItem";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { AGENT_MAX_STEPS, agentContinuePrompt, agentStatus, writesFiles } from "@/lib/agent";
 
 type FileMap = Record<string, WorkspaceFile>;
@@ -164,11 +171,6 @@ export function ChatWorkspace({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  useEffect(() => {
-    // Dialogs render outside this screen, so they need the palette on the page body too.
-    document.body.classList.add("builder-theme");
-    return () => document.body.classList.remove("builder-theme");
-  }, []);
   const [profileOpen, setProfileOpen] = useState(false);
   const [skillsOpen, setSkillsOpen] = useState(false);
   const [workbenchOpen, setWorkbenchOpen] = useState(initialMode === "design");
@@ -894,7 +896,7 @@ export function ChatWorkspace({
     "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent";
 
   return (
-    <div className="builder-theme flex h-dvh w-full overflow-hidden bg-background text-foreground lg:gap-2 lg:p-2">
+    <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground lg:gap-2 lg:p-2">
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-background/70 backdrop-blur-sm lg:hidden"
@@ -1175,10 +1177,10 @@ export function ChatWorkspace({
                     event.preventDefault();
                     void sendMessage();
                   }}
-                  className={`prompt-shell relative rounded-2xl p-2 ${planning ? "z-50" : ""}`}
+                  className={`prompt-shell relative rounded-2xl px-2 pb-1.5 pt-2 ${planning ? "z-50" : ""}`}
                 >
                   <textarea
-                    rows={2}
+                    rows={1}
                     dir="auto"
                     value={input}
                     disabled={planning !== null}
@@ -1202,36 +1204,31 @@ export function ChatWorkspace({
                           ? "Describe the look you want — colours, fonts, layout…"
                           : "Describe what to build or change…"
                     }
-                    className="max-h-56 min-h-14 w-full resize-none bg-transparent px-3 py-2.5 text-[15px] leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none"
+                    className="field-sizing-content max-h-56 min-h-9 w-full resize-none bg-transparent px-2 py-1.5 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none"
                   />
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1">
-                    <div className="flex items-center gap-1.5">
-                      <ModeSelector mode={mode} onSelect={(next) => {
-                        setMode(next);
-                        if (next === "design") { setWorkbenchOpen(true); setTab("preview"); }
-                      }} disabled={busy} />
-                      <VoiceInput
-                        disabled={busy || planning !== null}
-                        onText={(spoken) =>
-                          setInput((current) => (current.trim() ? `${current.trimEnd()} ${spoken}` : spoken))
-                        }
-                      />
-                      <button
-                        type="button"
-                        disabled={enhancing || !input.trim() || busy}
-                        onClick={() => void handleEnhance()}
-                        title="Improve my prompt"
-                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-40"
-                      >
-                        {enhancing ? (
-                          <Loader2 className="size-3.5 animate-spin" />
-                        ) : (
-                          <Sparkles className="size-3.5" />
-                        )}
-                        <span className="hidden sm:inline">Enhance</span>
-                      </button>
-                    </div>
-                    <div className="flex items-center gap-2">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                    <div className="flex min-w-0 items-center gap-0.5">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button type="button" aria-label="More actions" title="More actions" className="prompt-icon">
+                            <Plus className="size-4" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" side="top" sideOffset={8} className="w-44">
+                          <DropdownMenuItem disabled={busy} onSelect={startNewChat} className="gap-2 py-2">
+                            <Plus className="size-4 text-muted-foreground" /> New chat
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => setSkillsOpen(true)} className="gap-2 py-2">
+                            <BookOpen className="size-4 text-muted-foreground" /> Skills
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => setSecretsModal({ open: true, requests: [] })} className="gap-2 py-2">
+                            <KeyRound className="size-4 text-muted-foreground" /> Project keys
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => setWorkbenchOpen(true)} className="gap-2 py-2">
+                            <PanelRightOpen className="size-4 text-muted-foreground" /> Workbench
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                       <ModelSelector
                         provider={provider}
                         model={model}
@@ -1240,13 +1237,39 @@ export function ChatWorkspace({
                           setModel(nextModel);
                         }}
                       />
+                      <ModeSelector mode={mode} onSelect={(next) => {
+                        setMode(next);
+                        if (next === "design") { setWorkbenchOpen(true); setTab("preview"); }
+                      }} disabled={busy} />
+                    </div>
+                    <div className="flex items-center gap-0.5">
+                      <button
+                        type="button"
+                        disabled={enhancing || !input.trim() || busy}
+                        onClick={() => void handleEnhance()}
+                        title="Improve my prompt"
+                        aria-label="Improve my prompt"
+                        className="prompt-icon"
+                      >
+                        {enhancing ? (
+                          <Loader2 className="size-4 animate-spin text-primary" />
+                        ) : (
+                          <Sparkles className="size-4" />
+                        )}
+                      </button>
+                      <VoiceInput
+                        disabled={busy || planning !== null}
+                        onText={(spoken) =>
+                          setInput((current) => (current.trim() ? `${current.trimEnd()} ${spoken}` : spoken))
+                        }
+                      />
                       {streaming ? (
                         <button
                           type="button"
                           title="Stop generating"
                           aria-label="Stop generating"
                           onClick={() => abortRef.current?.abort()}
-                          className="inline-flex size-8 items-center justify-center rounded-lg bg-foreground text-background transition-opacity hover:opacity-85"
+                          className="prompt-icon text-foreground"
                         >
                           <Square className="size-3.5 fill-current" />
                         </button>
@@ -1254,10 +1277,11 @@ export function ChatWorkspace({
                         <button
                           type="submit"
                           aria-label="Send"
+                          title="Send"
                           disabled={!input.trim() || planning !== null}
-                          className="send-orb inline-flex size-9 items-center justify-center rounded-full text-primary-foreground transition-transform hover:scale-105 disabled:opacity-40 disabled:shadow-none"
+                          className="prompt-icon enabled:text-primary"
                         >
-                          <ArrowUp className="size-4" />
+                          <SendHorizontal className="size-4" />
                         </button>
                       )}
                     </div>

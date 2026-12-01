@@ -35,10 +35,10 @@ export function ModeSelector({ mode, onSelect, disabled = false }: ModeSelectorP
           size="sm"
           disabled={disabled}
           aria-label={`Mode: ${selected.label}`}
-          className="w-28 justify-between gap-1.5 bg-muted px-2.5"
+          className="h-8 gap-1.5 px-2 text-xs font-semibold"
         >
           <Icon className="text-primary" />
-          <span className="flex-1 text-left">{selected.label}</span>
+          <span>{selected.label}</span>
           <ChevronDown className="text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>

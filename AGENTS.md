@@ -36,4 +36,5 @@ use the editor.
 - Drive preview design tools from the workspace execution mode and keep design-only AI constraints in a browser-safe policy module so controls and request rules stay consistent and testable.
 - Agent mode is a client-side step loop (src/lib/agent.ts): the model ends each step with <agentStatus>continue|done</agentStatus> and the workspace re-prompts up to AGENT_MAX_STEPS, so the server stays a single streaming endpoint.
 - Design-mode replies write files like build replies (writesFiles in src/lib/agent.ts); new design controls must extend DesignChange, DESIGN_SCRIPT and describeDesignChange together so preview and AI instruction match.
-- The AI Builder workspace has its own palette: the `.builder-theme` scope in src/styles.css (also set on body while it is mounted, for portaled dialogs); restyle the workspace through those tokens so other pages keep the global palette.
+- The whole site shares one palette: the tokens in :root/.dark of src/styles.css, with no per-page colour scopes, because the user wants unified colours.
+- Prompt boxes use the flat `.prompt-shell` panel with `.prompt-icon` buttons (controls left, icon actions right) so every composer matches.

@@ -58,7 +58,7 @@ export function VoiceInput({ onText, disabled }: { onText: (text: string) => voi
   };
 
   return (
-    <div className="flex items-center rounded-lg bg-muted/60 p-0.5">
+    <div className="flex items-center">
       <button
         type="button"
         disabled={disabled}
@@ -66,12 +66,10 @@ export function VoiceInput({ onText, disabled }: { onText: (text: string) => voi
         title={listening ? "Stop listening" : "Speak your request"}
         aria-label={listening ? "Stop listening" : "Speak your request"}
         aria-pressed={listening}
-        className={`relative inline-flex size-7 items-center justify-center rounded-md transition-colors disabled:opacity-40 ${
-          listening ? "bg-destructive text-destructive-foreground" : "text-muted-foreground hover:bg-background hover:text-foreground"
-        }`}
+        className={`prompt-icon relative ${listening ? "bg-destructive text-destructive-foreground" : ""}`}
       >
-        {listening && <span className="absolute inset-0 animate-ping rounded-md bg-destructive/40" />}
-        {listening ? <MicOff className="relative size-3.5" /> : <Mic className="size-3.5" />}
+        {listening && <span className="absolute inset-0 animate-ping rounded-lg bg-destructive/40" />}
+        {listening ? <MicOff className="relative size-4" /> : <Mic className="size-4" />}
       </button>
       <button
         type="button"
@@ -79,7 +77,7 @@ export function VoiceInput({ onText, disabled }: { onText: (text: string) => voi
         onClick={() => setLang((current) => (current === "ar-JO" ? "en-US" : "ar-JO"))}
         title="Voice language"
         aria-label="Voice language"
-        className="px-1.5 text-[10px] font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50"
+        className="pl-0.5 pr-1.5 text-[10px] font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50"
       >
         {LANGS.find(([id]) => id === lang)?.[1]}
       </button>

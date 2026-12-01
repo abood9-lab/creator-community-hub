@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
-  ArrowUp,
+  SendHorizontal,
   Code2,
   Cpu,
   Eye,
@@ -233,10 +233,10 @@ function Index() {
 
           <form
             onSubmit={handleSubmit}
-            className="prompt-shell mx-auto mt-10 max-w-2xl rounded-3xl p-3 text-left"
+            className="prompt-shell mx-auto mt-10 max-w-2xl rounded-2xl px-2 pb-1.5 pt-2 text-left"
           >
             <textarea
-              rows={3}
+              rows={2}
               dir="auto"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
@@ -251,11 +251,10 @@ function Index() {
                   ? "Describe your idea — you will get a few questions, then a plan"
                   : "Ask Whiterchat to build a landing page for…"
               }
-              className="min-h-24 w-full resize-none bg-transparent px-3 py-2 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/80 focus:outline-none"
+              className="field-sizing-content max-h-56 min-h-14 w-full resize-none bg-transparent px-2 py-1.5 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 px-1 pt-2.5">
-              <ModeSelector mode={mode} onSelect={setMode} />
-              <div className="flex items-center gap-2">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+              <div className="flex min-w-0 items-center gap-0.5">
                 <ModelSelector
                   provider={provider}
                   model={model}
@@ -264,15 +263,17 @@ function Index() {
                     setModel(m);
                   }}
                 />
-                <button
-                  type="submit"
-                  aria-label="Start building"
-                  disabled={!prompt.trim()}
-                  className="send-orb inline-flex size-9 items-center justify-center rounded-full text-primary-foreground transition-transform hover:scale-105 disabled:opacity-40 disabled:shadow-none"
-                >
-                  <ArrowUp className="size-4" />
-                </button>
+                <ModeSelector mode={mode} onSelect={setMode} />
               </div>
+              <button
+                type="submit"
+                aria-label="Start building"
+                title="Start building"
+                disabled={!prompt.trim()}
+                className="prompt-icon enabled:text-primary"
+              >
+                <SendHorizontal className="size-4" />
+              </button>
             </div>
           </form>
 

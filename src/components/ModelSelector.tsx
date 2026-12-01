@@ -61,13 +61,11 @@ export function ModelSelector({ provider, model, onSelect }: ModelSelectorProps)
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group inline-flex items-center gap-2 rounded-full border border-border bg-background/70 py-1 pl-1 pr-2.5 text-xs font-medium text-foreground transition-all hover:border-primary/50 hover:bg-accent"
+        aria-label={`Model: ${label}`}
+        className="group inline-flex h-8 min-w-0 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
       >
-        <span className="send-orb flex size-6 items-center justify-center rounded-full text-[9px] font-bold text-primary-foreground">
-          {PROVIDER_META[provider]?.short ?? "AI"}
-        </span>
         <span className="max-w-[140px] truncate">{label}</span>
-        <ChevronDown className="size-3 text-muted-foreground transition-transform group-hover:translate-y-0.5" />
+        <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
