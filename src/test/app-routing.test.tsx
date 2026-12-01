@@ -19,6 +19,6 @@ describe("App routing", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
     expect(router.matchRoutes("/community").at(-1)?.routeId).toBe("/community");
-    expect(router.matchRoutes("/community?tab=reels").at(-1)?.routeId).toBe("/community");
+    expect(router.matchRoutes("/community", { tab: "reels" }).at(-1)?.routeId).toBe("/community");
   });
 });
